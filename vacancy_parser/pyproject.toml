@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vacancy-pipeline"
+version = "0.1.0"
+description = "Vacancy evaluation pipeline using LLMs"
+authors = [{name="Andrea Blasco"}]
+dependencies = [
+    "pydantic>=2",
+    "pydantic-settings>=2",
+    "openai>=2",
+]
+
+[project.scripts]
+vacancy-pipeline  = "vacancy_pipeline.cli:main"
+vacancy-dashboard = "vacancy_pipeline.reporters.html:main"
+
+[tool.setuptools.packages.find]
+where = ["."]

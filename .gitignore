@@ -1,0 +1,28 @@
+# ── Personal data ──────────────────────────────────────────────────────────────
+data/cv.txt
+notices/*.pdf
+data/vacancies/
+
+# ── Generated outputs ──────────────────────────────────────────────────────────
+vacancies.json
+vacancies.csv
+dashboard.html
+index.html
+output/cache.json
+output/fit_reports/
+output/jobs_with_fit.json
+
+# ── Environment ────────────────────────────────────────────────────────────────
+.env
+
+# ── Python ─────────────────────────────────────────────────────────────────────
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# ── OS ─────────────────────────────────────────────────────────────────────────
+.DS_Store

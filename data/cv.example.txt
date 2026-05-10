@@ -1,0 +1,31 @@
+# Current Position
+
+**[Job Title]**
+[Organisation]
+[Unit / Department]
+[City, Country]
+
+# Professional Experience
+
+- [YYYY] - [YYYY]   [Role], **[Organisation]**, [City, Country]
+- [YYYY] - [YYYY]   [Role], **[Organisation]**, [City, Country]
+
+# Education
+
+- [YYYY]   [Degree], **[University]**, [City, Country]
+- [YYYY]   [Degree], **[University]**, [City, Country]
+
+# Skills & Competencies
+
+- [Domain expertise, e.g. economic analysis, policy design, data science]
+- [Technical skills, e.g. Python, R, Stata, econometrics]
+- [Languages, e.g. English (fluent), French (professional), Italian (native)]
+
+# Selected Publications / Projects
+
+- [Title], [Venue/Journal/Description], [Year]
+
+# Notes for the AI evaluator
+# Keep this file factual and keyword-rich.
+# The LLM reads it verbatim when scoring each vacancy.
+# Mention specific tools, methods, and domains that appear in EU job notices.
