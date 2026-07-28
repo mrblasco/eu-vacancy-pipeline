@@ -1,5 +1,6 @@
 # ── Personal data ──────────────────────────────────────────────────────────────
 data/cv.txt
+data/cover_letter_template.txt
 notices/*.pdf
 data/vacancies/
 
@@ -10,6 +11,7 @@ dashboard.html
 index.html
 output/cache.json
 output/fit_reports/
+output/cover_letters/
 output/jobs_with_fit.json
 
 # ── Environment ────────────────────────────────────────────────────────────────

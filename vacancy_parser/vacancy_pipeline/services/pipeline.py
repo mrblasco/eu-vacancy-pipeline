@@ -12,7 +12,7 @@ from vacancy_pipeline.services.cache import ResultCache
 
 logger = logging.getLogger(__name__)
 
-DATE_FMT = "%d/%m/%Y"
+DATE_FMT = "%Y/%m/%d"
 
 _EXPIRED_RESULT = FitResult(
     decision="SKIPPED_EXPIRED",
@@ -53,7 +53,7 @@ class Pipeline:
                 logger.warning(f"No text extracted from {path.name}, skipping")
                 continue
 
-            vacancy = self.parser.parse(raw, f"job{i}.txt")
+            vacancy = self.parser.parse(raw, path.name)
 
             if self.text_dir:
                 self.text_dir.mkdir(parents=True, exist_ok=True)

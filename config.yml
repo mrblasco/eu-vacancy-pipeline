@@ -1,0 +1,128 @@
+# =============================================================================
+# Vacancy Pipeline Configuration
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# Paths (relative to project root)
+# ---------------------------------------------------------------------------
+paths:
+  # Input
+  notices_dir: notices
+  cv: data/cv.txt
+  cover_letter_template: data/cover_letter_template.txt
+
+  # Prompts
+  prompts_dir: prompts
+  fit_evaluator_prompt: prompts/fit_evaluator_v1.txt
+  cover_letter_prompt: prompts/cover_letter_generator_v1.txt
+
+  # Intermediate output
+  vacancies_text_dir: data/vacancies
+  cache: output/cache.json
+  vacancies_json: vacancies.json
+
+  # Generated documents
+  cover_letters_dir: output/cover_letters
+  tailored_cvs_dir: output/tailored_cvs
+
+  # Final application bundles (PDFs)
+  applications_dir: applications
+
+  # Edit history
+  cover_letter_edits_dir: data/cover_letter_edits
+  cv_edits_dir: data/cv_edits
+
+  # Submission tracking
+  submissions: data/submissions.json
+
+  # Dashboard
+  dashboard: dashboard.html
+
+# ---------------------------------------------------------------------------
+# Models
+# ---------------------------------------------------------------------------
+models:
+  # Model used for vacancy fit evaluation
+  evaluator: gpt-4o
+
+  # Model used for cover letter generation
+  cover_letter: gpt-4o
+
+  # Model used for CV adaptation (section reordering + profile summary)
+  cv_adapter: gpt-4o-mini
+
+  # Model used for iterative document refinement (CV and cover letter edits)
+  refiner: gpt-4o-mini
+
+# ---------------------------------------------------------------------------
+# Parser (PDF extraction and regex parsing)
+# ---------------------------------------------------------------------------
+parser:
+  # Regex patterns for extracting structured fields from vacancy text
+  patterns:
+    com_number: 'COM/\d{4}/\d+'
+    grade: '(?:AD|AST|AST/SC|FG\s?[IV]+)\s?\d{1,2}'
+    deadline: '\d{2}/\d{2}/\d{4}'
+    department: '(?:Directorate[‑\-]General|DG|Agency)\s+[\w\s\-–]+'
+
+  # Minimum raw text length (chars) to consider a valid extraction
+  min_text_length: 200
+
+  # Maximum pages to extract from each PDF (null = all pages)
+  max_pages: null
+
+# ---------------------------------------------------------------------------
+# Pipeline
+# ---------------------------------------------------------------------------
+pipeline:
+  # Maximum retries for OpenAI API calls
+  max_retries: 3
+
+  # Timeout (seconds) for individual LLM calls
+  timeout: 60
+
+  # Log level: DEBUG, INFO, WARNING, ERROR
+  log_level: INFO
+
+  # Skip vacancies already present in cache
+  use_cache: true
+
+# ---------------------------------------------------------------------------
+# Cover Letter Generation
+# ---------------------------------------------------------------------------
+cover_letter:
+  # Regenerate cover letters even if they already exist
+  force_regenerate: false
+
+# ---------------------------------------------------------------------------
+# CV Adaptation
+# ---------------------------------------------------------------------------
+cv_adapter:
+  # Number of sentences in the generated Profile Summary
+  profile_summary_sentences: 5
+
+  # When matching_strengths is empty, use top-N skills from CV
+  fallback_top_skills: 3
+
+  # Allow LLM to reframe sentences when gaps are present
+  reframe_for_gaps: true
+
+# ---------------------------------------------------------------------------
+# PDF Generation (pandoc)
+# ---------------------------------------------------------------------------
+pdf:
+  engine: xelatex
+  document_class: letter
+  main_font: Avenir
+  font_size: 11pt
+  geometry: "left=2.2cm,right=2.2cm,top=2.2cm,bottom=2.2cm"
+  line_stretch: 1.2
+  color_links: false
+  lang: en-US
+
+# ---------------------------------------------------------------------------
+# Server
+# ---------------------------------------------------------------------------
+server:
+  host: 127.0.0.1
+  port: 8000

@@ -9,9 +9,44 @@ logger = logging.getLogger(__name__)
 BASE = Path(__file__).resolve().parents[3]  # project root
 
 
+def _load_submissions() -> dict:
+    path = BASE / "data" / "submissions.json"
+    if not path.exists():
+        return {}
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _load_edits() -> dict:
+    edits_dir = BASE / "data" / "cover_letter_edits"
+    edits: dict = {}
+    if not edits_dir.exists():
+        return edits
+    for f in edits_dir.glob("*.json"):
+        try:
+            data = json.loads(f.read_text(encoding="utf-8"))
+            edits[f.stem] = data["text"]
+        except Exception:
+            pass
+    return edits
+
+
 def generate(records: List[dict], output_path: Path) -> None:
+    edits = _load_edits()
+    merged = []
+    for r in records:
+        com_safe = (r.get("com_number") or "").replace("/", "_")
+        if com_safe in edits:
+            r = dict(r)
+            r["cover_letter"] = edits[com_safe]
+        merged.append(r)
+    records = merged
+
     n = len(records)
     json_blob = json.dumps(records, ensure_ascii=False)
+    submissions_blob = json.dumps(_load_submissions(), ensure_ascii=False)
     date_str = datetime.now().strftime("%d %B %Y")
 
     html = f"""<!DOCTYPE html>
@@ -60,6 +95,7 @@ header p{{font-size:12px;opacity:.75;margin-top:3px}}
 .dot-apply{{background:#2ecc71}}
 .dot-active{{background:#f39c12}}
 .dot-skip{{background:#bdc3cc}}
+.dot-submitted{{background:#8b5cf6}}
 .stat strong{{font-size:20px;font-weight:700}}
 .stat span{{font-size:13px;color:#555}}
 
@@ -202,6 +238,139 @@ td{{padding:10px 12px;vertical-align:middle}}
 }}
 .view-btn:hover{{background:#d8e2ff}}
 
+.cover-letter-btn{{
+  padding:4px 12px;
+  border:1px solid #a8dbb8;
+  border-radius:6px;
+  background:#edfaf3;
+  color:#1a7a45;
+  font-size:12px;
+  font-weight:500;
+  cursor:pointer;
+  white-space:nowrap;
+  margin-left:6px;
+}}
+.cover-letter-btn:hover{{background:#d4f5e2}}
+
+.action-cell{{display:flex;align-items:center;gap:0}}
+
+.cover-letter-editor{{
+  font-family:Georgia,serif;
+  font-size:13px;
+  line-height:1.7;
+  background:#fafbfc;
+  border:1px solid #eef0f4;
+  border-radius:6px;
+  padding:16px;
+  min-height:360px;
+  width:100%;
+  resize:vertical;
+  color:#333;
+  margin-top:8px;
+  outline:none;
+  box-sizing:border-box;
+}}
+.cover-letter-editor:focus{{border-color:#003399}}
+
+.cl-actions{{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-top:10px;
+  flex-wrap:wrap;
+}}
+.save-btn{{
+  padding:5px 16px;
+  border:1px solid #a8dbb8;
+  border-radius:6px;
+  background:#edfaf3;
+  color:#1a7a45;
+  font-size:12px;
+  font-weight:600;
+  cursor:pointer;
+}}
+.save-btn:hover{{background:#d4f5e2}}
+.pdf-btn{{
+  padding:5px 16px;
+  border:1px solid #c8d3f0;
+  border-radius:6px;
+  background:#f0f4ff;
+  color:#003399;
+  font-size:12px;
+  font-weight:600;
+  cursor:pointer;
+}}
+.pdf-btn:hover{{background:#d8e2ff}}
+.cl-status{{
+  font-size:11px;
+  color:#888;
+  font-style:italic;
+}}
+
+.submitted-chip{{
+  display:inline-block;
+  padding:2px 8px;
+  border-radius:20px;
+  font-size:10px;
+  font-weight:700;
+  background:#ede9fe;
+  color:#6d28d9;
+  white-space:nowrap;
+  margin-left:6px;
+}}
+.submit-btn{{
+  padding:5px 14px;
+  border:1px solid #c4b5fd;
+  border-radius:6px;
+  background:#ede9fe;
+  color:#6d28d9;
+  font-size:12px;
+  font-weight:600;
+  cursor:pointer;
+}}
+.submit-btn:hover{{background:#ddd6fe}}
+.submit-btn.submitted{{
+  background:#f3f4f6;
+  border-color:#d1d5db;
+  color:#6b7280;
+}}
+.submit-btn.submitted:hover{{background:#e5e7eb}}
+
+.cl-path-row{{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:8px;
+  flex-wrap:wrap;
+}}
+.cl-path{{
+  font-family:monospace;
+  font-size:11px;
+  color:#555;
+  background:#f0f2f5;
+  border:1px solid #dde1e8;
+  border-radius:4px;
+  padding:3px 8px;
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}}
+.copy-path-btn{{
+  padding:3px 10px;
+  border:1px solid #c8d3f0;
+  border-radius:5px;
+  background:#f0f4ff;
+  color:#003399;
+  font-size:11px;
+  font-weight:500;
+  cursor:pointer;
+  white-space:nowrap;
+  flex-shrink:0;
+}}
+.copy-path-btn:hover{{background:#d8e2ff}}
+
 .no-results{{
   text-align:center;
   padding:48px;
@@ -227,7 +396,7 @@ td{{padding:10px 12px;vertical-align:middle}}
   background:#fff;
   border-radius:12px;
   width:100%;
-  max-width:780px;
+  max-width:1020px;
   max-height:88vh;
   overflow-y:auto;
   box-shadow:0 24px 80px rgba(0,0,0,.25);
@@ -370,6 +539,7 @@ td{{padding:10px 12px;vertical-align:middle}}
   <div class="stat"><div class="dot dot-apply"></div><strong id="stat-apply">—</strong><span>Apply</span></div>
   <div class="stat"><div class="dot dot-active"></div><strong id="stat-active">—</strong><span>Active</span></div>
   <div class="stat"><div class="dot dot-skip"></div><strong id="stat-skip">—</strong><span>Expired</span></div>
+  <div class="stat"><div class="dot dot-submitted"></div><strong id="stat-submitted">—</strong><span>Submitted</span></div>
 </div>
 
 <div class="controls">
@@ -459,7 +629,13 @@ td{{padding:10px 12px;vertical-align:middle}}
         <div class="meta-row"><span class="meta-label">Published</span><span class="meta-value" id="m-pub"></span></div>
         <div class="meta-row"><span class="meta-label">Closing</span><span class="meta-value" id="m-closing"></span></div>
         <div class="meta-row"><span class="meta-label">Job ID</span><span class="meta-value" id="m-jobid"></span></div>
+        <div class="meta-row"><span class="meta-label">Notice</span><span class="meta-value" id="m-pdf"></span></div>
         <div class="meta-row"><span class="meta-label">Contact</span><span class="meta-value" id="m-contact"></span></div>
+        <div class="meta-row">
+          <span class="meta-label">Submitted</span>
+          <span class="meta-value" id="m-submitted-date" style="font-size:12px;color:#6d28d9;margin-bottom:6px"></span>
+          <button class="submit-btn" id="m-submit-btn" onclick="markSubmitted()"></button>
+        </div>
       </div>
       <div class="modal-assessment">
         <div class="assessment-section">
@@ -478,6 +654,19 @@ td{{padding:10px 12px;vertical-align:middle}}
           <h3>Missing Keywords</h3>
           <div class="keywords-wrap" id="m-keywords"></div>
         </div>
+        <div class="assessment-section" id="m-cl-section" style="display:none">
+          <h3>Cover Letter</h3>
+          <div class="cl-path-row">
+            <span class="cl-path" id="m-cl-path"></span>
+            <button class="copy-path-btn" id="m-copy-btn" onclick="copyPath()">Copy path</button>
+          </div>
+          <textarea class="cover-letter-editor" id="m-cl-editor" spellcheck="false"></textarea>
+          <div class="cl-actions">
+            <button class="save-btn" onclick="saveCoverLetter()">Save</button>
+            <button class="pdf-btn" onclick="generatePDF()">Generate PDF</button>
+            <span class="cl-status" id="m-cl-status"></span>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -485,10 +674,11 @@ td{{padding:10px 12px;vertical-align:middle}}
 
 <script>
 const RAW = {json_blob};
+const SUBMISSIONS = {submissions_blob};
 
 function parseDate(s) {{
   if (!s) return null;
-  const [d, m, y] = s.split('/');
+  const [y, m, d] = s.split('/');
   return new Date(+y, +m - 1, +d);
 }}
 
@@ -509,10 +699,21 @@ function populateSelect(id, key) {{
 populateSelect('filter-location', 'location');
 populateSelect('filter-budget', 'budget');
 
-document.getElementById('stat-total').textContent  = DATA.length;
-document.getElementById('stat-apply').textContent  = DATA.filter(r => r.result?.decision === 'APPLY').length;
-document.getElementById('stat-active').textContent = DATA.filter(r => r.status === 'active').length;
-document.getElementById('stat-skip').textContent   = DATA.filter(r => r.result?.decision?.includes('SKIPPED')).length;
+function comSafe(com) {{ return (com || '').replaceAll('/', '_'); }}
+function fmtSubmittedDate(iso) {{
+  if (!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleDateString('en-GB', {{day:'2-digit', month:'short', year:'numeric'}});
+}}
+
+function updateStats() {{
+  document.getElementById('stat-total').textContent     = DATA.length;
+  document.getElementById('stat-apply').textContent     = DATA.filter(r => r.result?.decision === 'APPLY').length;
+  document.getElementById('stat-active').textContent    = DATA.filter(r => r.status === 'active').length;
+  document.getElementById('stat-skip').textContent      = DATA.filter(r => r.result?.decision?.includes('SKIPPED')).length;
+  document.getElementById('stat-submitted').textContent = Object.keys(SUBMISSIONS).length;
+}}
+updateStats();
 
 let sortKey = 'score', sortDir = -1;
 
@@ -589,9 +790,16 @@ function render() {{
   const tbody = document.getElementById('tbody');
   tbody.innerHTML = '';
   filtered.forEach((r, i) => {{
+    const clBtn = r.cover_letter_path
+      ? `<button class="cover-letter-btn" onclick="openCoverLetter(${{i}},filteredData)">Cover Letter</button>`
+      : '';
+    const sub = SUBMISSIONS[comSafe(r.com_number)];
+    const subChip = sub
+      ? `<span class="submitted-chip" title="Submitted ${{fmtSubmittedDate(sub.submitted_at)}}">Submitted</span>`
+      : '';
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td>${{decisionBadge(r.result?.decision)}}</td>
+      <td>${{decisionBadge(r.result?.decision)}}${{subChip}}</td>
       <td>${{scorePill(r.result?.score)}}</td>
       <td><span class="com-num">${{r.com_number || '—'}}</span></td>
       <td class="title-cell">${{r.title}}<div class="unit-cell">${{r.unit || ''}}</div></td>
@@ -599,7 +807,7 @@ function render() {{
       <td>${{r.location || '—'}}</td>
       <td>${{fmtStatus(r)}}</td>
       <td class="contact-cell">${{fmtContact(r.contact_email)}}</td>
-      <td><button class="view-btn" onclick="openModal(${{i}},filteredData)">View</button></td>
+      <td class="action-cell"><button class="view-btn" onclick="openModal(${{i}},filteredData)">View</button>${{clBtn}}</td>
     `;
     tbody.appendChild(tr);
   }});
@@ -632,8 +840,28 @@ function openModal(idx, data) {{
   document.getElementById('m-pub').textContent      = r.pub_from ? `${{r.pub_from}} – ${{r.pub_to}}` : '—';
   document.getElementById('m-closing').textContent  = r.closing_date || '—';
   document.getElementById('m-jobid').textContent    = r.job_id || '—';
+  const pdfEl = document.getElementById('m-pdf');
+  if (r.file && r.file.endsWith('.pdf')) {{
+    pdfEl.innerHTML = `<a href="notices/${{r.file}}" target="_blank">Open PDF ↗</a>`;
+  }} else {{
+    pdfEl.innerHTML = '—';
+  }}
   document.getElementById('m-contact').innerHTML    = r.contact_email
     ? `<a href="mailto:${{r.contact_email}}">${{r.contact_email}}</a>` : '—';
+
+  _currentCom = r.com_number || '';
+  const sub = SUBMISSIONS[comSafe(r.com_number)];
+  const submitBtn = document.getElementById('m-submit-btn');
+  const submitDate = document.getElementById('m-submitted-date');
+  if (sub) {{
+    submitDate.textContent = fmtSubmittedDate(sub.submitted_at);
+    submitBtn.textContent = 'Unmark';
+    submitBtn.classList.add('submitted');
+  }} else {{
+    submitDate.textContent = '';
+    submitBtn.textContent = 'Mark as Submitted';
+    submitBtn.classList.remove('submitted');
+  }}
 
   document.getElementById('m-reasoning').textContent = res.reasoning || '—';
 
@@ -651,8 +879,101 @@ function openModal(idx, data) {{
     ? kw.map(k => `<span class="keyword-chip">${{k}}</span>`).join('')
     : '<span class="no-items">None</span>';
 
+  const clSection = document.getElementById('m-cl-section');
+  if (r.cover_letter && r.cover_letter_path) {{
+    document.getElementById('m-cl-path').textContent = r.cover_letter_path;
+    document.getElementById('m-cl-editor').value = r.cover_letter;
+    document.getElementById('m-cl-status').textContent = '';
+    document.getElementById('m-copy-btn').textContent = 'Copy path';
+    clSection.style.display = '';
+  }} else {{
+    clSection.style.display = 'none';
+  }}
+
   document.getElementById('modal-overlay').classList.add('open');
   document.body.style.overflow = 'hidden';
+}}
+
+function openCoverLetter(idx, data) {{
+  openModal(idx, data);
+  setTimeout(() => {{
+    const section = document.getElementById('m-cl-section');
+    if (section) section.scrollIntoView({{behavior:'smooth', block:'start'}});
+  }}, 80);
+}}
+
+let _currentCom = '';
+
+function copyPath() {{
+  const path = document.getElementById('m-cl-path').textContent;
+  navigator.clipboard.writeText(path).then(() => {{
+    const btn = document.getElementById('m-copy-btn');
+    btn.textContent = 'Copied!';
+    setTimeout(() => {{ btn.textContent = 'Copy path'; }}, 1500);
+  }});
+}}
+
+async function markSubmitted() {{
+  const btn = document.getElementById('m-submit-btn');
+  const safe = comSafe(_currentCom || document.getElementById('m-com').textContent);
+  const isSubmitted = !!SUBMISSIONS[safe];
+  try {{
+    const res = await fetch('/api/mark_submitted', {{
+      method: 'POST',
+      headers: {{'Content-Type': 'application/json'}},
+      body: JSON.stringify({{com_number: document.getElementById('m-com').textContent, submitted: !isSubmitted}}),
+    }});
+    if (res.ok) {{
+      if (isSubmitted) {{
+        delete SUBMISSIONS[safe];
+        document.getElementById('m-submitted-date').textContent = '';
+        btn.textContent = 'Mark as Submitted';
+        btn.classList.remove('submitted');
+      }} else {{
+        const now = new Date().toISOString();
+        SUBMISSIONS[safe] = {{submitted_at: now}};
+        document.getElementById('m-submitted-date').textContent = fmtSubmittedDate(now);
+        btn.textContent = 'Unmark';
+        btn.classList.add('submitted');
+      }}
+      updateStats();
+      render();
+    }}
+  }} catch {{ /* server not running — silent fail */ }}
+}}
+
+async function saveCoverLetter() {{
+  const text = document.getElementById('m-cl-editor').value;
+  const status = document.getElementById('m-cl-status');
+  status.textContent = 'Saving…';
+  try {{
+    const res = await fetch('/api/save_edit', {{
+      method: 'POST',
+      headers: {{'Content-Type': 'application/json'}},
+      body: JSON.stringify({{com_number: _currentCom, text}}),
+    }});
+    status.textContent = res.ok ? 'Saved ✓' : 'Save failed';
+  }} catch {{ status.textContent = 'Error (server not running)'; }}
+}}
+
+async function generatePDF() {{
+  const status = document.getElementById('m-cl-status');
+  status.textContent = 'Generating PDF…';
+  try {{
+    const res = await fetch('/api/generate_pdf', {{
+      method: 'POST',
+      headers: {{'Content-Type': 'application/json'}},
+      body: JSON.stringify({{com_number: _currentCom}}),
+    }});
+    if (res.ok) {{
+      const data = await res.json();
+      status.textContent = 'PDF ready ✓';
+      window.open('/' + data.path, '_blank');
+    }} else {{
+      const data = await res.json().catch(() => ({{}}));
+      status.textContent = 'PDF failed: ' + (data.error || 'unknown error');
+    }}
+  }} catch {{ status.textContent = 'Error (server not running)'; }}
 }}
 
 function closeModalDirect() {{

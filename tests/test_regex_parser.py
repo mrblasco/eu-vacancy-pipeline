@@ -52,7 +52,7 @@ def test_location():
 
 def test_closing_date():
     v = parser.parse(SAMPLE, "job1.txt")
-    assert v.closing_date == "15/04/2025"
+    assert v.closing_date == "2025/04/15"
 
 
 def test_job_id():
@@ -82,8 +82,8 @@ def test_contact_email():
 
 def test_pub_dates():
     v = parser.parse(SAMPLE, "job1.txt")
-    assert v.pub_from == "01/04/2025"
-    assert v.pub_to == "15/04/2025"
+    assert v.pub_from == "2025/04/01"
+    assert v.pub_to == "2025/04/15"
 
 
 def test_filename_preserved():
