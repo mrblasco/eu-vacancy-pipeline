@@ -1,4 +1,5 @@
 PY = .venv/bin/python3
+DASHBOARD = output/dashboard.html
 
 help:
 	@echo "Available commands:"
@@ -15,7 +16,7 @@ help:
 setup:
 	python3 -m venv .venv
 	.venv/bin/pip install -r requirements.txt
-	.venv/bin/pip install -e vacancy_parser/
+	.venv/bin/pip install -e .
 
 import:
 	@mkdir -p notices
@@ -41,8 +42,13 @@ test:
 serve:
 	$(PY) -m vacancy_pipeline.server
 
-view:
-	open dashboard.html
+# ----- Dashboard -----
+view: $(DASHBOARD)
+	@open $<	
+
+$(DASHBOARD): output/vacancies.json
+	@echo "Generating dashboard..."
+	$(PY) -m vacancy_pipeline.reporters.html
 
 applications/%.pdf: output/cover_letters/%.md
 	pandoc $< -o $@ \

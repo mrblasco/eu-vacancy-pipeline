@@ -91,11 +91,11 @@ def main():
     )
     logger = logging.getLogger("vacancy-pipeline")
 
-    notices_dir = BASE / "notices"
+    notices_dir = BASE / "data" / "notices"
     cv_path = BASE / "data" / "cv.txt"
     text_dir = BASE / "data" / "vacancies"
-    cache_path = BASE / "output" / "cache.json"
-    output_path = BASE / "vacancies.json"
+    cache_path = BASE / "output" / "cache" / "vacancies.json"
+    output_path = BASE / "output" / "vacancies.json"
     prompt_path = BASE / "prompts" / "fit_evaluator_v1.txt"
 
     pdfs = sorted(notices_dir.glob("*.pdf"))
@@ -145,7 +145,7 @@ def main():
 
     logger.info(f"Wrote {len(records)} records to {output_path}")
 
-    generate_dashboard(records, BASE / "dashboard.html")
+    generate_dashboard(records, BASE / "output" / "dashboard.html")
 
 
 if __name__ == "__main__":

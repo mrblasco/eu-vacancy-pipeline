@@ -34,7 +34,7 @@ class PathsConfig(BaseModel):
     vacancies_json: str = "vacancies.json"
     cover_letters_dir: str = "output/cover_letters"
     tailored_cvs_dir: str = "output/tailored_cvs"
-    applications_dir: str = "applications"
+    applications_dir: str = "output/applications"
     cover_letter_edits_dir: str = "data/cover_letter_edits"
     cv_edits_dir: str = "data/cv_edits"
     submissions: str = "data/submissions.json"
@@ -42,9 +42,9 @@ class PathsConfig(BaseModel):
 
 
 class ModelsConfig(BaseModel):
-    evaluator: str = "gpt-4o-mini"
-    cover_letter: str = "gpt-4o-mini"
-    cv_adapter: str = "gpt-4o-mini"
+    evaluator: str = "gpt-4o"
+    cover_letter: str = "gpt-4o"
+    cv_adapter: str = "gpt-4o"
     refiner: str = "gpt-4o-mini"
 
 

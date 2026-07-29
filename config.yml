@@ -26,7 +26,7 @@ paths:
   tailored_cvs_dir: output/tailored_cvs
 
   # Final application bundles (PDFs)
-  applications_dir: applications
+  applications_dir: output/applications
 
   # Edit history
   cover_letter_edits_dir: data/cover_letter_edits

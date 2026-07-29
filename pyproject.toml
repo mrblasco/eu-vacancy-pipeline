@@ -19,4 +19,7 @@ vacancy-pipeline  = "vacancy_pipeline.cli:main"
 vacancy-dashboard = "vacancy_pipeline.reporters.html:main"
 
 [tool.setuptools.packages.find]
-where = ["."]
+where = ["src"]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
